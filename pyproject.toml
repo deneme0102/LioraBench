@@ -10,7 +10,7 @@ dependencies = ["fastapi>=0.119,<1", "httpx>=0.28,<1", "pydantic>=2.11,<3", "sql
 dev = [
     "pytest>=8,<10",
     "ruff>=0.12,<1",
-    "mypy>=1.16,<2",
+    "mypy>=1.16,<3",
     "pip-audit>=2.9,<3",
     "httpx2>=2.18.1",
 ]
