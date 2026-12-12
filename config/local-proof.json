@@ -1,0 +1,18 @@
+{
+  "smollm2": {
+    "provider": "openai",
+    "model": "SmolLM2-360M-Instruct-Q4_K_M",
+    "base_url": "http://127.0.0.1:18761/v1",
+    "revision": "GGUF SHA256 2fa3f013dcdd7b99f9b237717fa0b12d75bbb89984cc1274be1471a465bac9c2"
+  },
+  "qwen2.5": {
+    "provider": "anthropic",
+    "model": "Qwen2.5-0.5B-Instruct-Q4_K_M",
+    "base_url": "http://127.0.0.1:18762/v1",
+    "revision": "GGUF SHA256 6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653"
+  },
+  "position-control": {
+    "provider": "control",
+    "model": "always-A"
+  }
+}

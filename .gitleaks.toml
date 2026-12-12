@@ -1,0 +1,15 @@
+title = "LioraBench public archive"
+
+[extend]
+useDefault = true
+
+# Only the two exact, reproducible SHA-256 lines for public answer-key files.
+# Changing either digest requires explicit review. All other lines are scanned.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Released answer-key digests, verified by the dataset loader"
+condition = "AND"
+paths = ['''(?:^|[/\\])(?:datasets[/\\](?:paired|v1)[/\\]manifest|reports[/\\][0-9a-f-]+[/\\]report)\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"keys\.json": "(?:16a531b5fc2b19fce025842b2d8e12c29d5584a0a8e2747140b0b38b9e0195d1|298fe3b5581330c2a9cbb3ef6ac3d6913c6fdadc1bae3c888e81c5b1b03c9889)",?\s*$''']

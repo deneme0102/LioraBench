@@ -1,0 +1,133 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  privacy:
+    name: Scan the public source tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Verify the scanner and check tracked files
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          mkdir "$RUNNER_TEMP/source"
+          git archive HEAD | tar x -C "$RUNNER_TEMP/source"
+          "$RUNNER_TEMP/gitleaks" dir "$RUNNER_TEMP/source" --config .gitleaks.toml --redact=100 --no-banner
+
+  python:
+    name: Scoring, API and PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: ${{ github.run_id }}-ci-only
+          POSTGRES_DB: liorabench_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U test -d liorabench_test" --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      LIORABENCH_TEST_POSTGRES: postgresql+psycopg://test:${{ github.run_id }}-ci-only@localhost:5432/liorabench_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "0.13.7"}
+      - run: uv sync --frozen --python 3.12
+      - run: uv run --frozen python scripts/generate_dataset.py --check
+      - run: uv run --frozen python scripts/generate_pairs.py --check
+      - run: uv run --frozen python -m benchmark.check
+      - run: uv run --frozen pytest -q
+      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen mypy
+      - run: uv run --frozen pip-audit
+      - run: uvx --from bandit bandit -r backend benchmark providers -ll
+
+  gate:
+    name: Release policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Unchanged reports must pass
+        id: baseline
+        uses: ./
+        with:
+          baseline: reports/9e58b9c3-d965-4679-a995-8b258f083538/report.json
+          candidate: reports/9e58b9c3-d965-4679-a995-8b258f083538/report.json
+      - name: Verify the real regression returns exactly one
+        env:
+          VERDICT: ${{ steps.baseline.outputs.gate }}
+        run: |
+          test "$VERDICT" = pass
+          code=0
+          uv run --python 3.12 --frozen --no-dev -m benchmark.check --example --github > comparison.json || code=$?
+          test "$code" = 1
+          jq -e '.gate == "block" and .new_critical == 3 and .gained == 6 and .lost == 4 and .pass_rate_change_pp == 2.778' comparison.json
+
+  web:
+    name: Dashboard and offline archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "24", cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm --prefix frontend ci
+      - run: npx prettier --check src
+        working-directory: frontend
+      - run: npm --prefix frontend run build
+      - run: npm --prefix frontend audit --audit-level=moderate
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "0.13.7"}
+      - name: Run Chromium offline and verify an exported report
+        run: |
+          uv run --python 3.12 --frozen -m scripts.offline
+          uvx playwright install --with-deps chromium
+          uv run --python 3.12 --frozen --with playwright python scripts/smoke_browser.py --offline
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: LioraBench-offline
+          path: var/LioraBench.html
+          if-no-files-found: error
+
+  compose:
+    name: Docker Compose and browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Build and exercise the composed service
+        shell: bash
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          export LIORABENCH_API_KEY="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          echo "::add-mask::$LIORABENCH_API_KEY"
+          docker compose up --build --wait --wait-timeout 180
+          curl --fail --silent http://127.0.0.1:8000/ > /dev/null
+          python scripts/smoke_api.py
+          python -m venv /tmp/liorabench-browser
+          /tmp/liorabench-browser/bin/pip install playwright
+          /tmp/liorabench-browser/bin/playwright install --with-deps chromium
+          /tmp/liorabench-browser/bin/python scripts/smoke_browser.py

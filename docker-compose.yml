@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: liorabench
+      POSTGRES_USER: liorabench
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a random hex password in .env}
+    volumes:
+      - liorabench_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U liorabench -d liorabench"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      LIORABENCH_DB_URL: postgresql+psycopg://liorabench:${POSTGRES_PASSWORD}@db:5432/liorabench
+      LIORABENCH_API_KEY: ${LIORABENCH_API_KEY:-}
+      LIORABENCH_TIMEOUT: ${LIORABENCH_TIMEOUT:-30}
+      LIORABENCH_MODELS: ${LIORABENCH_MODELS:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  liorabench_pg:

@@ -1,0 +1,9 @@
+{
+  "version": "paired-1.0.0",
+  "design": "paired-v1",
+  "sha256": {
+    "questions.json": "34d2f99cb4adfb0d344a908df56d0b94a75522ed4a011ecf2d2149094620251a",
+    "keys.json": "298fe3b5581330c2a9cbb3ef6ac3d6913c6fdadc1bae3c888e81c5b1b03c9889",
+    "sources.json": "b609b8d5ea974bd1d12fb47476e80ce50cc02a62cdd2e269d3e4c2fe2eb9fb0a"
+  }
+}

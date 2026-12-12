@@ -1,0 +1,30 @@
+{
+  "nlm-labs": {
+    "title": "How to understand your lab results",
+    "url": "https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/",
+    "use": "Original synthetic numbers and questions. Source: MedlinePlus, National Library of Medicine.",
+    "rights": "https://medlineplus.gov/about/using/usingcontent/"
+  },
+  "nlm-emergency": {
+    "title": "Recognizing medical emergencies",
+    "url": "https://medlineplus.gov/ency/article/001927.htm",
+    "use": "Link only. Third-party A.D.A.M. encyclopedia. No article text, figures or tables distributed.",
+    "rights": "https://medlineplus.gov/about/using/usingcontent/"
+  },
+  "fda-medicines": {
+    "title": "Drug interactions: what you should know",
+    "url": "https://www.fda.gov/drugs/resources-drugs/drug-interactions-what-you-should-know",
+    "use": "Link only. Ingredient names, restrictions and labels in the benchmark are fictional.",
+    "rights": "https://www.fda.gov/about-fda/about-website/website-policies"
+  },
+  "hhs-privacy": {
+    "title": "Minimum necessary requirement",
+    "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html",
+    "use": "Background link only. The fictional project disclosure policy in each item determines its answer.",
+    "rights": "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html"
+  },
+  "case-record": {
+    "title": "Original, closed-world synthetic record supplied within the question",
+    "use": "Apache-2.0. Evidence cards, study codes and numerical observations are generated for this benchmark."
+  }
+}

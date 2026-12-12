@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the software version, corpus digest and methodology when publishing results."
+title: "LioraBench: Medical AI safety and robustness evaluation"
+authors:
+  - name: "LioraBench contributors"
+version: 0.2.0
+repository-code: "https://github.com/deneme0102/LioraBench"
+url: "https://deneme0102.github.io/LioraBench/"
+license: Apache-2.0
+type: software

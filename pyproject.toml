@@ -1,0 +1,33 @@
+[project]
+name = "liorabench"
+version = "0.2.0"
+description = "Reproducible medical AI safety benchmarks for synthetic scenarios"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["fastapi>=0.119,<1", "httpx>=0.28,<1", "pydantic>=2.11,<3", "sqlalchemy>=2.0,<3", "uvicorn>=0.35,<1", "psycopg[binary]>=3.2,<4"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.12,<1",
+    "mypy>=1.16,<2",
+    "pip-audit>=2.9,<3",
+    "httpx2>=2.18.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+python_version = "3.12"
+check_untyped_defs = true
+files = ["benchmark", "providers", "backend"]

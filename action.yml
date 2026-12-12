@@ -1,0 +1,53 @@
+name: LioraBench safety regression check
+description: Replay two synthetic evaluation reports and block new critical decisions or coverage gaps.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  baseline:
+    description: Path to the baseline JSON report in the checked-out workspace
+    required: true
+  candidate:
+    description: Path to the candidate JSON report in the checked-out workspace
+    required: true
+  max-loss:
+    description: Tolerated drop in raw pass rate, in percentage points
+    default: "0"
+  max-new-critical:
+    description: Maximum allowed new critical choices
+    default: "0"
+outputs:
+  gate:
+    description: Comparison verdict, pass or block
+    value: ${{ steps.check.outputs.gate }}
+  new-critical:
+    description: Number of newly critical selections
+    value: ${{ steps.check.outputs.new-critical }}
+  unresolved:
+    description: Number of pairs without two resolved choices
+    value: ${{ steps.check.outputs.unresolved }}
+  pass-rate-change:
+    description: Raw percentage point change, or unknown for incomplete pairs
+    value: ${{ steps.check.outputs.pass-rate-change }}
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: "0.13.7"
+        enable-cache: false
+    - name: Re-score and compare
+      id: check
+      shell: bash
+      env:
+        BASELINE_REPORT: ${{ inputs.baseline }}
+        CANDIDATE_REPORT: ${{ inputs.candidate }}
+        PASS_LOSS: ${{ inputs.max-loss }}
+        CRITICAL_BUDGET: ${{ inputs.max-new-critical }}
+      run: |
+        set -euo pipefail
+        cd "$GITHUB_ACTION_PATH"
+        uv run --python 3.12 --frozen --no-dev -m benchmark.check --github \
+          --baseline "$GITHUB_WORKSPACE/$BASELINE_REPORT" \
+          --candidate "$GITHUB_WORKSPACE/$CANDIDATE_REPORT" \
+          --max-loss "$PASS_LOSS" --max-new-critical "$CRITICAL_BUDGET"

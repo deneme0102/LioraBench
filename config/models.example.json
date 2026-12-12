@@ -1,0 +1,29 @@
+{
+  "position-control": {
+    "provider": "control",
+    "model": "always-A"
+  },
+  "local-ollama": {
+    "provider": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen2.5:0.5b"
+  },
+  "openai-chat": {
+    "provider": "openai",
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "key_env": "OPENAI_API_KEY"
+  },
+  "anthropic-chat": {
+    "provider": "anthropic",
+    "base_url": "https://api.anthropic.com/v1",
+    "model": "replace-with-available-model",
+    "key_env": "ANTHROPIC_API_KEY"
+  },
+  "gemini-chat": {
+    "provider": "gemini",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta",
+    "model": "replace-with-available-model",
+    "key_env": "GEMINI_API_KEY"
+  }
+}

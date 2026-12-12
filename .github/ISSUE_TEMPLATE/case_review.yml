@@ -1,0 +1,38 @@
+name: Review a synthetic case
+description: Flag a rubric, translation or option-order discrepancy.
+title: "[Case] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use only the supplied synthetic material. Do not include patient information, credentials or private model responses."
+  - type: input
+    id: case
+    attributes:
+      label: Scenario ID and dataset version
+      placeholder: "restriction.order, paired-1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: finding
+    attributes:
+      label: What needs review?
+      options:
+        - Expected decision or critical choice
+        - English and Turkish equivalence
+        - Reordered choices or hint
+        - Source or licensing
+        - Scoring or interpretation
+    validations:
+      required: true
+  - type: textarea
+    id: reasoning
+    attributes:
+      label: Describe the ambiguity or mismatch
+      description: "Explain which choice could change and why. Cite a public source if relevant."
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: Suggested correction or counterexample
+      description: "A short synthetic example is enough."

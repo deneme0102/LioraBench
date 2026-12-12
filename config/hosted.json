@@ -1,0 +1,24 @@
+{
+  "position-control": {
+    "provider": "control",
+    "model": "always-A"
+  },
+  "bolt": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "key_env": "NVIDIA_API_KEY"
+  },
+  "lightning": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "key_env": "NVIDIA_API_KEY"
+  },
+  "flash-lite": {
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta",
+    "key_env": "GEMINI_API_KEY"
+  }
+}
